@@ -5,12 +5,13 @@ import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 
 function BillingPage() {
-  const { token } = useAuth()
+  const { token, tenant } = useAuth()
   const navigate = useNavigate()
   const [data, setData] = useState({
     plan: null,
     usage: [],
     invoices: [],
+    recommendation: null,
   })
   const [error, setError] = useState('')
 
@@ -41,7 +42,15 @@ function BillingPage() {
           <p className="eyebrow">Current Plan</p>
           <h3>{data.plan?.name || 'Plan details'}</h3>
           <p className="muted-copy">{data.plan?.description}</p>
+          <p className="plan-support">{data.plan?.support}</p>
           <strong className="price-copy">{data.plan?.price}</strong>
+          <div className="feature-list compact-list">
+            {(data.plan?.features || []).map((feature) => (
+              <span key={feature} className="feature-pill">
+                {feature}
+              </span>
+            ))}
+          </div>
           <button
             type="button"
             className="primary-button"
@@ -55,13 +64,31 @@ function BillingPage() {
           <p className="eyebrow">Usage This Month</p>
           <div className="usage-stack">
             {data.usage.map((item) => (
-              <div key={item.label}>
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
+              <div key={item.label} className="usage-item">
+                <div className="usage-meta">
+                  <span>{item.label}</span>
+                  <strong>{item.value}</strong>
+                </div>
+                {item.percent > 0 ? (
+                  <div className="usage-bar">
+                    <span style={{ width: `${item.percent}%` }} />
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>
         </article>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <div>
+            <p className="eyebrow">Plan Insight</p>
+            <h3>{data.recommendation?.title || `${tenant?.plan || 'starter'} plan summary`}</h3>
+          </div>
+        </div>
+        <p className="muted-copy">{data.recommendation?.description}</p>
+        <strong className="inline-highlight">{data.recommendation?.cta}</strong>
       </section>
 
       <section className="panel table-panel">

@@ -28,6 +28,7 @@ This project is meant to showcase:
 - PostgreSQL-based tenant isolation
 - Full-stack integration using React and Go
 - Dashboard and billing UI for a real business use case
+- Docker-based containerization support
 
 ## Tech Stack
 
@@ -66,6 +67,7 @@ This project is meant to showcase:
 - Appointment management
 - Seeded starter data for new tenants
 - Clean SaaS-style dashboard UI
+- Upgrade details page for subscription plans
 
 ## Multi-Tenancy Design
 
@@ -295,7 +297,7 @@ DB_SSLMODE=disable
 JWT_SECRET=supersecretkey
 ```
 
-## 4. Run Backend
+## 4. Run Backend Locally
 
 ```powershell
 cd backend
@@ -310,7 +312,7 @@ Health check:
 
 - `http://localhost:8082/health`
 
-## 5. Run Frontend
+## 5. Run Frontend Locally
 
 Open a second terminal:
 
@@ -323,6 +325,26 @@ npm run dev
 Frontend will run on:
 
 - `http://localhost:5173`
+
+## 6. Run with Docker
+
+If Docker Desktop is installed, you can run the full stack with one command:
+
+```powershell
+docker compose up --build
+```
+
+This starts:
+
+- PostgreSQL on `5432`
+- Go backend on `8082`
+- React frontend on `5173`
+
+To stop containers:
+
+```powershell
+docker compose down
+```
 
 ## Demo Flow
 
@@ -343,9 +365,11 @@ The project includes:
 
 - `backend/Dockerfile`
 - `frontend/Dockerfile`
+- `backend/.dockerignore`
+- `frontend/.dockerignore`
 - `docker-compose.yml`
 
-This allows the project to be containerized and extended for deployment workflows.
+This makes the application easier to package, share, and run consistently across systems.
 
 ## Why This Project Is Strong
 
@@ -357,6 +381,7 @@ This is not just a CRUD application. It demonstrates:
 - backend and frontend integration
 - dashboard and subscription concepts
 - structured code organization for scalability
+- Docker-based deployment readiness
 
 ## Future Improvements
 

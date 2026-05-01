@@ -30,6 +30,9 @@ function ShellLayout({ title, subtitle, children }) {
           >
             Appointments
           </Link>
+          <Link className={location.pathname === '/reports' ? 'active' : ''} to="/reports">
+            Reports
+          </Link>
           <Link
             className={location.pathname.startsWith('/billing') ? 'active' : ''}
             to="/billing"

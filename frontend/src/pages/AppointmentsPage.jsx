@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import ShellLayout from '../components/ShellLayout'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
@@ -13,7 +14,8 @@ const initialForm = {
 }
 
 function AppointmentsPage() {
-  const { token } = useAuth()
+  const navigate = useNavigate()
+  const { token, tenant } = useAuth()
   const [patients, setPatients] = useState([])
   const [appointments, setAppointments] = useState([])
   const [form, setForm] = useState(initialForm)
@@ -76,11 +78,66 @@ function AppointmentsPage() {
     }
   }
 
+  const currentPlan = (tenant?.plan || 'starter').toLowerCase()
+  const hasProAccess = currentPlan === 'pro' || currentPlan === 'enterprise'
+  const hasEnterpriseAccess = currentPlan === 'enterprise'
+
+  const reportCards = useMemo(
+    () => [
+      {
+        title: 'Appointment Summary Report',
+        description:
+          'Get visit volume, status distribution, and doctor-wise summary reports for scheduling reviews.',
+        badge: hasProAccess ? 'Included' : 'Pro Feature',
+        buttonLabel: hasProAccess ? 'Generate Report' : 'Upgrade to Pro',
+        action: hasProAccess ? '/reports' : '/billing/upgrade',
+        enabled: hasProAccess,
+      },
+      {
+        title: 'Location-Wise Scheduling Insights',
+        description:
+          'Compare appointment demand and scheduling efficiency across hospital branches.',
+        badge: hasEnterpriseAccess ? 'Included' : 'Enterprise Only',
+        buttonLabel: hasEnterpriseAccess ? 'Open Insights' : 'Upgrade to Enterprise',
+        action: hasEnterpriseAccess ? '/reports' : '/billing/upgrade',
+        enabled: hasEnterpriseAccess,
+      },
+    ],
+    [hasEnterpriseAccess, hasProAccess],
+  )
+
   return (
     <ShellLayout
       title="Appointments"
-      subtitle="Schedule and track patient visits for the current tenant."
+      subtitle="Schedule patient visits, track queues, and surface plan-based scheduling intelligence."
     >
+      <section className="reports-grid">
+        {reportCards.map((card) => (
+          <article
+            key={card.title}
+            className={`panel premium-card ${card.enabled ? 'premium-open' : 'premium-locked'}`}
+          >
+            <div className="panel-head">
+              <div>
+                <p className="eyebrow">Appointment Reporting</p>
+                <h3>{card.title}</h3>
+              </div>
+              <span className={`feature-badge ${card.enabled ? 'included-badge' : 'locked-badge'}`}>
+                {card.badge}
+              </span>
+            </div>
+            <p className="muted-copy">{card.description}</p>
+            <button
+              type="button"
+              className={card.enabled ? 'secondary-button' : 'primary-button'}
+              onClick={() => navigate(card.action)}
+            >
+              {card.buttonLabel}
+            </button>
+          </article>
+        ))}
+      </section>
+
       <section className="content-grid">
         <article className="panel">
           <div className="panel-head">

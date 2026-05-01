@@ -19,7 +19,7 @@ services:
     depends_on:
       - postgres
     environment:
-      PORT: 8080
+      PORT: 8082
       DB_HOST: postgres
       DB_PORT: 5432
       DB_USER: postgres
@@ -28,7 +28,7 @@ services:
       DB_SSLMODE: disable
       JWT_SECRET: supersecretkey
     ports:
-      - "8080:8080"
+      - "8082:8082"
 
   frontend:
     build:

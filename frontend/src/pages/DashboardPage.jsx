@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Area,
   AreaChart,
@@ -15,7 +16,8 @@ import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 
 function DashboardPage() {
-  const { token } = useAuth()
+  const navigate = useNavigate()
+  const { token, tenant } = useAuth()
   const [data, setData] = useState({
     metrics: [],
     monthlyVisits: [],
@@ -39,10 +41,47 @@ function DashboardPage() {
     fetchOverview()
   }, [token])
 
+  const currentPlan = (tenant?.plan || 'starter').toLowerCase()
+  const hasProAccess = currentPlan === 'pro' || currentPlan === 'enterprise'
+  const hasEnterpriseAccess = currentPlan === 'enterprise'
+
+  const premiumCards = useMemo(
+    () => [
+      {
+        title: 'Advanced Analytics Report',
+        description:
+          'Track patient flow, growth trends, and operational performance in detail.',
+        badge: hasProAccess ? 'Included' : 'Pro Feature',
+        buttonLabel: hasProAccess ? 'View Report' : 'Upgrade to Pro',
+        enabled: hasProAccess,
+        action: hasProAccess ? '/reports' : '/billing/upgrade',
+      },
+      {
+        title: 'Department Insights',
+        description:
+          'Compare performance across Cardiology, Radiology, Pediatrics, and Orthopedics.',
+        badge: hasProAccess ? 'Included' : 'Pro Feature',
+        buttonLabel: hasProAccess ? 'View Insights' : 'Upgrade to Pro',
+        enabled: hasProAccess,
+        action: hasProAccess ? '/reports' : '/billing/upgrade',
+      },
+      {
+        title: 'Multi-Branch Performance',
+        description:
+          'View performance across multiple clinic or hospital branches with location rollups.',
+        badge: hasEnterpriseAccess ? 'Included' : 'Enterprise Only',
+        buttonLabel: hasEnterpriseAccess ? 'Open Overview' : 'Upgrade to Enterprise',
+        enabled: hasEnterpriseAccess,
+        action: hasEnterpriseAccess ? '/reports' : '/billing/upgrade',
+      },
+    ],
+    [hasEnterpriseAccess, hasProAccess],
+  )
+
   return (
     <ShellLayout
       title="Operations Snapshot"
-      subtitle="Monitor clinic health, revenue, and platform usage in one place."
+      subtitle="Monitor clinic health, revenue, premium analytics, and upgrade opportunities in one place."
     >
       {error ? <p className="form-error">{error}</p> : null}
 
@@ -108,6 +147,33 @@ function DashboardPage() {
             </ResponsiveContainer>
           </div>
         </article>
+      </section>
+
+      <section className="reports-grid premium-grid">
+        {premiumCards.map((card) => (
+          <article
+            key={card.title}
+            className={`panel premium-card ${card.enabled ? 'premium-open' : 'premium-locked'}`}
+          >
+            <div className="panel-head">
+              <div>
+                <p className="eyebrow">Premium Insight</p>
+                <h3>{card.title}</h3>
+              </div>
+              <span className={`feature-badge ${card.enabled ? 'included-badge' : 'locked-badge'}`}>
+                {card.badge}
+              </span>
+            </div>
+            <p className="muted-copy">{card.description}</p>
+            <button
+              type="button"
+              className={card.enabled ? 'secondary-button' : 'primary-button'}
+              onClick={() => navigate(card.action)}
+            >
+              {card.buttonLabel}
+            </button>
+          </article>
+        ))}
       </section>
 
       <section className="panel table-panel">
